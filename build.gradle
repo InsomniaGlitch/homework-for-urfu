@@ -28,6 +28,12 @@ sourceSets {
             include '**/*Test.java'
         }
     }
+    proj {
+        java {
+            srcDirs = ['src/ru/urfu']
+            include '**/*.java'
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

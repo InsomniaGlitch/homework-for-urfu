@@ -5,6 +5,24 @@ import java.util.Iterator;
 import java.util.List;
 
 abstract class spell {
+    public static void main(String[] args) {
+        // 2. Обработать объекты через общий тип: ссылку абстрактного класса
+        spell s1 = new Bless();
+        spell s2 = new Inflict_wounds();
+
+        // 3. Выбрать и реализовать ... Iterable<T> — ...
+        SpellBook spellBook = new SpellBook();
+        spellBook.addSpell(s1);
+        spellBook.addSpell(s2);
+
+        // 2. ... — чтобы собственную коллекцию объектов можно было обходить через for-each.
+        for (spell s : spellBook) {
+            s.showInfo();
+            s.cast();
+            System.out.println("----------------------");
+        }
+    }
+
     // Статы, общие для всех спеллов, отвечают за характеризацию спелла
     protected String name;
     protected int level;
@@ -77,26 +95,5 @@ class SpellBook implements Iterable<spell> {
     @Override
     public Iterator<spell> iterator() {
         return spells.iterator();
-    }
-}
-
-public class main {
-    public static void main(String[] args) {
-
-        // 2. Обработать объекты через общий тип: ссылку абстрактного класса
-        spell s1 = new Bless();
-        spell s2 = new Inflict_wounds();
-
-        // 3. Выбрать и реализовать ... Iterable<T> — ...
-        SpellBook spellBook = new SpellBook();
-        spellBook.addSpell(s1);
-        spellBook.addSpell(s2);
-
-        // 2. ... — чтобы собственную коллекцию объектов можно было обходить через for-each.
-        for (spell s : spellBook) {
-            s.showInfo();
-            s.cast();
-            System.out.println("----------------------");
-        }
     }
 }

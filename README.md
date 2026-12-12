@@ -1,9 +1,1 @@
-To run the hw tests:
-```bash
-./gradlew verifyHomework
-```
-
-On Windows:
-```powershell
-./gradlew.bat verifyHomework
-```
+To run the hw7: .\gradlew.bat runHw7 --console=plain

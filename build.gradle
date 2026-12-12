@@ -18,7 +18,9 @@ repositories {
 sourceSets {
     main {
         java {
-            srcDirs = ['src/main/java']
+            srcDirs = ['src/main/java', 'src/ru/urfu/hw7/app',
+                       'src/ru/urfu/hw7/model', 'src/ru/urfu/hw7/service',
+                       'src/ru/urfu/hw7/exception']
             include '**/*.java'
         }
     }
@@ -30,7 +32,25 @@ sourceSets {
     }
     proj {
         java {
-            srcDirs = ['src/ru/urfu']
+            srcDirs = ['src/ru/urfu/hw7/app']
+            include '**/*.java'
+        }
+    }
+    model {
+        java {
+            srcDirs = ['src/ru/urfu/hw7/model']
+            include '**/*.java'
+        }
+    }
+    service {
+        java {
+            srcDirs = ['src/ru/urfu/hw7/service']
+            include '**/*.java'
+        }
+    }
+    exception {
+        java {
+            srcDirs = ['src/ru/urfu/hw7/exception']
             include '**/*.java'
         }
     }
@@ -50,6 +70,13 @@ tasks.register('runHw1Task3Test', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'hw1.task3Test'
+}
+
+tasks.register('runHw7', JavaExec) {
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'Main'
+    standardInput = System.in
 }
 
 tasks.register('verifyHomework') {

@@ -1,14 +1,12 @@
-package hw7.service;
-
 import java.util.Arrays;
-import hw7.model.CorrelationStrength;
+import java.util.Objects;
 
-abstract class correlationAnalysis {
+public abstract class CorrelationAnalysis {
     private final String name;
     private final double[] x;
     private final double[] y;
 
-    protected correlationAnalysis(String name, double[] x, double[] y) {
+    protected CorrelationAnalysis(String name, double[] x, double[] y) {
         if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("Name must not be blank");
         }
@@ -56,7 +54,7 @@ abstract class correlationAnalysis {
     public boolean equals(Object object) {
         if (this == object) return true;
         if (object == null || getClass() != object.getClass()) return false;
-        correlationAnalysis other = (correlationAnalysis) object;
+        CorrelationAnalysis other = (CorrelationAnalysis) object;
         return name.equals(other.name)
                 && Arrays.equals(x, other.x)
                 && Arrays.equals(y, other.y);

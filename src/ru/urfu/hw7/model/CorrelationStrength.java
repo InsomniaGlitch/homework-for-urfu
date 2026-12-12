@@ -1,5 +1,3 @@
-package hw7.model;
-
 enum CorrelationStrength {
     NONE("Absent", 0.0),
     WEAK("Meager", 0.1),

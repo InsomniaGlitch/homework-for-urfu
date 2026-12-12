@@ -1,15 +1,13 @@
-package hw7.model;
-
 import java.util.Objects;
 
-record CorrelationReport(
+public record CorrelationReport(
     String methodName,
     double coefficient,
     CorrelationStrength strength,
     int sampleSize
 ) implements Comparable<CorrelationReport> {
 
-    CorrelationReport {
+    public CorrelationReport {
         if (methodName == null || methodName.isBlank()) {
             throw new IllegalArgumentException("Method name must not be blank");
         }
@@ -25,7 +23,7 @@ record CorrelationReport(
 
     // 6. Для демонстрации работы используйте запись и перечисление в рабочих сценариях проекта, а не просто в main. Есть ещё 2 момента.
     public String summary() {
-        return strength.recommendation(coefficient) + " | Метод: " + methodName + ", n=" + sampleSize;
+        return strength.recommendation(coefficient) + " | Method: " + methodName + ", n=" + sampleSize;
     }
 
     @Override

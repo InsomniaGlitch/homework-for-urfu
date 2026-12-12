@@ -1,42 +1,159 @@
 package hw6;
 
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Scanner;
 
 public class correlation {
+    private static final Scanner in = new Scanner(System.in);
+
     public static void main(String[] args) {
-        double[] x = {1, 2, 3, 4, 5};
-        double[] y = {2, 4, 5, 4, 5};
-
-        correlationAnalysis one = new pearsonAnalysis("Pearson", x, y, true);
-        correlationAnalysis[] analyses = {
-            one,
-            new spearmanAnalysis("Spearman", x, y, true),
-            new pearsonAnalysis("Pearson copy", x, y, true)
-        };
-
-        System.out.println("=== Parent-type variable ===");
-        correlationAnalysis parentReference = new pearsonAnalysis("Pearson", x, y, true);
-        System.out.println(parentReference);
-
-        System.out.println("Array length: " + analyses.length);
-        System.out.println(Arrays.toString(analyses));
-
-        for (correlationAnalysis analysis : analyses) {
-            CorrelationReport report = analysis.evaluate();
-            System.out.println(report.summary());
+        Map<String, CorrelationReport> history = new LinkedHashMap<>();
+        while (true) {
+            System.out.println("1. Calculate Pearson correlation\n2. Calculate Spearman correlation"
+                    + "\n3. Compare reports\n4. App info\n5. Devinfo\n0. Exit");
+            String choice = in.nextLine().trim();
+            if (isExit(choice)) {
+                return;
+            }
+            switch (choice) {
+                case "1":
+                    calculate(false, history);
+                    break;
+                case "2":
+                    calculate(true, history);
+                    break;
+                case "3":
+                    compareReports(history);
+                    break;
+                case "4":
+                    System.out.println("Calculates Pearson and Spearman correlation coefficients.");
+                    break;
+                case "5":
+                    System.out.println("Rasputin M.A., nothing else you need to know.");
+                    break;
+                default:
+                    System.out.println("Whatever you've just typed in, don't type it in again, I beg of you.");
+            }
         }
+    }
 
-        CorrelationReport r1 = analyses[0].evaluate();
-        CorrelationReport r2 = analyses[1].evaluate();
-        System.out.println("Compare r1 vs r2: " + r1.compareTo(r2));
+    private static void calculate(boolean useSpearman, Map<String, CorrelationReport> history) {
+        double[] x = readData("X", -1);
+        if (x == null) {
+            return;
+        }
+        double[] y = readData("Y", x.length);
+        if (y == null) {
+            return;
+        }
+        String reportName = readReportName(history);
+        if (reportName == null) {
+            return;
+        }
+        correlationAnalysis analysis = useSpearman
+                ? new spearmanAnalysis("Spearman", x, y, true)
+                : new pearsonAnalysis("Pearson", x, y, true);
+        CorrelationReport report = analysis.evaluate().withMethodName(reportName);
+        history.put(reportName, report);
+        System.out.println(report.summary());
+        System.out.println("Report saved as: " + reportName);
+    }
 
-        correlationAnalysis same = new pearsonAnalysis("Pearson", x, y, true);
-        System.out.println(same.toString());
-        System.out.println("one.equals(same): " + one.equals(same));
-        System.out.println("one.hashCode(): " + one.hashCode());
-        System.out.println("same.hashCode(): " + same.hashCode());
-        System.out.println("one.equals(analyses[1]): " + one.equals(analyses[1]));
+    private static String readReportName(Map<String, CorrelationReport> history) {
+        while (true) {
+            System.out.println("Name this report; you can always use exit to take a step back.");
+            String name = in.nextLine().trim();
+            if (isExit(name)) {
+                return null;
+            }
+            if (name.isEmpty()) {
+                System.out.println("Report name must not be blank.");
+            } else if (history.containsKey(name)) {
+                System.out.println("That report name is already in use. Choose another one.");
+            } else {
+                return name;
+            }
+        }
+    }
+
+    private static void compareReports(Map<String, CorrelationReport> history) {
+        if (history.isEmpty()) {
+            System.out.println("There are no reports to compare yet.");
+            return;
+        }
+        System.out.println("Available reports: " + history.keySet());
+        CorrelationReport first = readExistingReport("First", history);
+        if (first == null) {
+            return;
+        }
+        CorrelationReport second = readExistingReport("Second", history);
+        if (second == null) {
+            return;
+        }
+        System.out.println(first.summary());
+        System.out.println(second.summary());
+        int comparison = first.compareTo(second);
+        if (comparison == 0) {
+            System.out.println("The reports have the same ranking.");
+        } else if (comparison < 0) {
+            System.out.println(first.methodName() + " ranks higher than " + second.methodName() + ".");
+        } else {
+            System.out.println(second.methodName() + " ranks higher than " + first.methodName() + ".");
+        }
+        System.out.println("compareTo result: " + comparison);
+    }
+
+    private static CorrelationReport readExistingReport(
+            String label, Map<String, CorrelationReport> history) {
+        while (true) {
+            System.out.println(label + " report name; you can always use exit to take a step back.");
+            String name = in.nextLine().trim();
+            if (isExit(name)) {
+                return null;
+            }
+            CorrelationReport report = history.get(name);
+            if (report != null) {
+                return report;
+            }
+            System.out.println("No report named '" + name + "'. Available reports: " + history.keySet());
+        }
+    }
+
+    private static double[] readData(String name, int expectedLength) {
+        while (true) {
+            System.out.println("Type in your spaced-out " + name + " values"
+                    + (expectedLength < 0 ? " (no less than 2)" : " (exactly " + expectedLength + ")")
+                    + "; you can always use exit to take a step back.");
+            String input = in.nextLine().trim();
+            if (isExit(input)) {
+                return null;
+            }
+            String[] values = input.isEmpty() ? new String[0] : input.split("\\s+");
+            if (values.length < 2 || (expectedLength >= 0 && values.length != expectedLength)) {
+                System.out.println("SMH you've got those basic requirements wrong.");
+                continue;
+            }
+            double[] result = new double[values.length];
+            try {
+                for (int i = 0; i < values.length; i++) {
+                    result[i] = Double.parseDouble(values[i]);
+                    if (!Double.isFinite(result[i])) {
+                        throw new NumberFormatException();
+                    }
+                }
+                return result;
+            } catch (NumberFormatException e) {
+                System.out.println("SMH you can't even type proper values in, what a bum.");
+            }
+        }
+    }
+
+    private static boolean isExit(String input) {
+        return input.equalsIgnoreCase("выход") || input.equalsIgnoreCase("exit")
+                || input.equalsIgnoreCase("q") || input.equals("0");
     }
 }
 

@@ -38,10 +38,10 @@ public abstract class CorrelationAnalysis {
     public abstract double calculate();
 
     // 6. Для демонстрации работы используйте запись и перечисление в рабочих сценариях проекта, а не просто в main. Есть ещё 2 момента.
-    public CorrelationReport evaluate() {
+    public CorrelationReport evaluate(String reportName) {
         double r = calculate();
         CorrelationStrength strength = CorrelationStrength.fromCoefficient(r);
-        return new CorrelationReport(name, r, strength, x.length);
+        return new CorrelationReport(reportName, name, r, strength, x.length);
     }
 
     @Override

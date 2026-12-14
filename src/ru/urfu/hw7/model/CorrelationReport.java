@@ -1,6 +1,7 @@
 import java.util.Objects;
 
 public record CorrelationReport(
+    String name,
     String methodName,
     double coefficient,
     CorrelationStrength strength,
@@ -8,6 +9,9 @@ public record CorrelationReport(
 ) implements Comparable<CorrelationReport> {
 
     public CorrelationReport {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Report name must not be blank");
+        }
         if (methodName == null || methodName.isBlank()) {
             throw new IllegalArgumentException("Method name must not be blank");
         }
@@ -17,13 +21,10 @@ public record CorrelationReport(
         Objects.requireNonNull(strength, "Strength must not be null");
     }
 
-    public CorrelationReport withMethodName(String newName) {
-        return new CorrelationReport(newName, this.coefficient, this.strength, this.sampleSize);
-    }
-
     // 6. Для демонстрации работы используйте запись и перечисление в рабочих сценариях проекта, а не просто в main. Есть ещё 2 момента.
     public String summary() {
-        return strength.recommendation(coefficient) + " | Method: " + methodName + ", n=" + sampleSize;
+        return strength.recommendation(coefficient) + " | Name: " + name
+                + ", Method: " + methodName + ", n=" + sampleSize;
     }
 
     @Override

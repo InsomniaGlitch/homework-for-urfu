@@ -70,9 +70,9 @@ public class Main {
             System.out.println("Correlation data error: " + e.getMessage());
             return;
         }
-        history.put(reportName, report);
+        history.put(report.name(), report);
         System.out.println(report.summary());
-        System.out.println("Report saved as: " + reportName);
+        System.out.println("Report saved as: " + report.name());
     }
 
     private static CorrelationReport calculateReport(
@@ -82,7 +82,7 @@ public class Main {
             CorrelationAnalysis analysis = useSpearman
                     ? new SpearmanAnalysis("Spearman", x, y, true)
                     : new PearsonAnalysis("Pearson", x, y, true);
-            return analysis.evaluate().withMethodName(reportName);
+            return analysis.evaluate(reportName);
         } catch (IllegalArgumentException e) {
             throw new InvalidCorrelationDataException(
                     "The correlation could not be calculated: " + e.getMessage(), e);
@@ -131,9 +131,9 @@ public class Main {
         if (comparison == 0) {
             System.out.println("The reports have the same ranking.");
         } else if (comparison < 0) {
-            System.out.println(first.methodName() + " ranks higher than " + second.methodName() + ".");
+            System.out.println(first.name() + " ranks higher than " + second.name() + ".");
         } else {
-            System.out.println(second.methodName() + " ranks higher than " + first.methodName() + ".");
+            System.out.println(second.name() + " ranks higher than " + first.name() + ".");
         }
     }
 

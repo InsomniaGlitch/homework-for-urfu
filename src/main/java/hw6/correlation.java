@@ -56,10 +56,10 @@ public class correlation {
         correlationAnalysis analysis = useSpearman
                 ? new spearmanAnalysis("Spearman", x, y, true)
                 : new pearsonAnalysis("Pearson", x, y, true);
-        CorrelationReport report = analysis.evaluate().withMethodName(reportName);
-        history.put(reportName, report);
+        CorrelationReport report = analysis.evaluate(reportName);
+        history.put(report.name(), report);
         System.out.println(report.summary());
-        System.out.println("Report saved as: " + reportName);
+        System.out.println("Report saved as: " + report.name());
     }
 
     private static String readReportName(Map<String, CorrelationReport> history) {
@@ -99,9 +99,9 @@ public class correlation {
         if (comparison == 0) {
             System.out.println("The reports have the same ranking.");
         } else if (comparison < 0) {
-            System.out.println(first.methodName() + " ranks higher than " + second.methodName() + ".");
+            System.out.println(first.name() + " ranks higher than " + second.name() + ".");
         } else {
-            System.out.println(second.methodName() + " ranks higher than " + first.methodName() + ".");
+            System.out.println(second.name() + " ranks higher than " + first.name() + ".");
         }
         System.out.println("compareTo result: " + comparison);
     }
@@ -212,6 +212,7 @@ enum CorrelationStrength {
 // 4. Изучите вашу предметную область, найдите сущность, свойства которой не меняются в течение работы программы, либо их модификация редка, что такое изменение можно смоделировать созданием новой сущности. Реализуйте ее как запись (record).
 // 5. ... Реализуйте для записи интерфейс, чтобы можно было применить встроенную сортировку ...
 record CorrelationReport(
+    String name,
     String methodName,
     double coefficient,
     CorrelationStrength strength,
@@ -219,6 +220,9 @@ record CorrelationReport(
 ) implements Comparable<CorrelationReport> {
 
     CorrelationReport {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Report name must not be blank");
+        }
         if (methodName == null || methodName.isBlank()) {
             throw new IllegalArgumentException("Method name must not be blank");
         }
@@ -228,13 +232,10 @@ record CorrelationReport(
         Objects.requireNonNull(strength, "Strength must not be null");
     }
 
-    public CorrelationReport withMethodName(String newName) {
-        return new CorrelationReport(newName, this.coefficient, this.strength, this.sampleSize);
-    }
-
     // 6. Для демонстрации работы используйте запись и перечисление в рабочих сценариях проекта, а не просто в main. Есть ещё 2 момента.
     public String summary() {
-        return strength.recommendation(coefficient) + " | Метод: " + methodName + ", n=" + sampleSize;
+        return strength.recommendation(coefficient) + " | Имя: " + name
+                + ", метод: " + methodName + ", n=" + sampleSize;
     }
 
     @Override
@@ -288,10 +289,10 @@ abstract class correlationAnalysis {
     public abstract double calculate();
 
     // 6. Для демонстрации работы используйте запись и перечисление в рабочих сценариях проекта, а не просто в main. Есть ещё 2 момента.
-    public CorrelationReport evaluate() {
+    public CorrelationReport evaluate(String reportName) {
         double r = calculate();
         CorrelationStrength strength = CorrelationStrength.fromCoefficient(r);
-        return new CorrelationReport(name, r, strength, x.length);
+        return new CorrelationReport(reportName, name, r, strength, x.length);
     }
 
     @Override
